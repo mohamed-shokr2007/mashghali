@@ -77,4 +77,6 @@
     <string name="screenshot_fail">مش قادر آخد لقطة هنا</string>
     <string name="frame_forward">إطار للأمام</string>
     <string name="frame_back">إطار للخلف</string>
+    <string name="screen_locked">الشاشة مقفولة — اللمس مش بيأثر</string>
+    <string name="screen_unlocked">اتفك القفل</string>
 </resources>

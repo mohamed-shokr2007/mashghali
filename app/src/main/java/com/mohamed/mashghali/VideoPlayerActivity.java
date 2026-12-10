@@ -190,6 +190,7 @@ public class VideoPlayerActivity extends AppCompatActivity {
                 locked = true;
                 setControlsVisible(false);
                 unlockBtn.setVisibility(View.VISIBLE);
+                Toast.makeText(VideoPlayerActivity.this, R.string.screen_locked, Toast.LENGTH_SHORT).show();
             }
         });
         unlockBtn.setOnClickListener(new View.OnClickListener() {
@@ -197,6 +198,7 @@ public class VideoPlayerActivity extends AppCompatActivity {
                 locked = false;
                 unlockBtn.setVisibility(View.GONE);
                 setControlsVisible(true);
+                flash(getString(R.string.screen_unlocked));
             }
         });
         findViewById(R.id.v_subs).setOnClickListener(new View.OnClickListener() {
@@ -267,6 +269,7 @@ public class VideoPlayerActivity extends AppCompatActivity {
 
         scaleDetector = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override public boolean onScale(ScaleGestureDetector d) {
+                if (locked) return false;
                 zoom = Math.max(1f, Math.min(4f, zoom * d.getScaleFactor()));
                 if (mp != null) {
                     try { mp.setScale(zoom); } catch (Throwable ignored) { }

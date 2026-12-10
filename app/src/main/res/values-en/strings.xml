@@ -77,4 +77,6 @@
     <string name="screenshot_fail">Could not capture this screen</string>
     <string name="frame_forward">Frame forward</string>
     <string name="frame_back">Frame back</string>
+    <string name="screen_locked">Screen locked - touches ignored</string>
+    <string name="screen_unlocked">Unlocked</string>
 </resources>
