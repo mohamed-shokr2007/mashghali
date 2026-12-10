@@ -222,10 +222,14 @@ public class VideoPlayerActivity extends AppCompatActivity {
                 return true;
             }
             @Override public void onLongPress(@NonNull MotionEvent e) {
-                if (locked || svc == null || svc.getSpeed() >= 1.9f) return;
+                if (locked || svc == null) return;
+                float w = Math.max(1, videoLayout.getWidth());
+                boolean rightEdge = e.getX() >= w * 0.62f;
                 tempSpeed = true;
-                svc.setSpeed(2f);
-                flash("2x");
+                svc.setSpeed(rightEdge ? 2f : 1.5f);
+                h.removeCallbacks(hideHint);
+                hint.setText(rightEdge ? "السرعة 2x" : "السرعة 1.5x");
+                hint.setVisibility(View.VISIBLE);
             }
             @Override public boolean onScroll(@NonNull MotionEvent e1, @NonNull MotionEvent e2,
                                               float dx, float dy) {

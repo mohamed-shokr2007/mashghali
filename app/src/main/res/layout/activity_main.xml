@@ -9,7 +9,9 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="58dp"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
         android:background="@color/bg"
         app:titleTextColor="@color/text" />
 
