@@ -43,4 +43,33 @@
     <string name="no_pip">Picture in picture is not supported here</string>
     <string name="unknown_album">Unknown album</string>
     <string name="search_hint">Search songs or videos</string>
+
+    <string name="back">Back</string>
+    <string name="more">More</string>
+    <string name="lock">Lock</string>
+    <string name="unlock">Unlock</string>
+    <string name="back10">Back 10 seconds</string>
+    <string name="forward10">Forward 10 seconds</string>
+    <string name="zoom">Zoom and aspect</string>
+    <string name="rotate">Rotate</string>
+    <string name="pip">Picture in picture</string>
+    <string name="sub_delay">Subtitle delay</string>
+    <string name="audio_delay">Audio delay</string>
+    <string name="load_sub">Load subtitle file</string>
+    <string name="ab_loop">A-B repeat</string>
+    <string name="hw_decode">Hardware decoding</string>
+    <string name="bg_play">Background audio</string>
+    <string name="keep_screen">Keep screen on</string>
+    <string name="video_info">Video info</string>
+    <string name="share">Share</string>
+    <string name="open_file">Open a file</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="a_point">Point A</string>
+    <string name="b_point">Point B</string>
+    <string name="loop_off">Clear loop</string>
+    <string name="toast_on">On</string>
+    <string name="toast_off">Off</string>
+    <string name="sub_loaded">Subtitle loaded</string>
+    <string name="sub_failed">Cannot load this file</string>
 </resources>

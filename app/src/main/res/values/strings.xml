@@ -43,4 +43,33 @@
     <string name="no_pip">الصورة داخل الصورة غير مدعومة على هذا الجهاز</string>
     <string name="unknown_album">ألبوم غير معروف</string>
     <string name="search_hint">ابحث عن أغنية أو فيديو</string>
+
+    <string name="back">رجوع</string>
+    <string name="more">المزيد</string>
+    <string name="lock">قفل</string>
+    <string name="unlock">فتح القفل</string>
+    <string name="back10">رجوع ١٠ ثوان</string>
+    <string name="forward10">تقديم ١٠ ثوان</string>
+    <string name="zoom">تكبير ونسبة العرض</string>
+    <string name="rotate">تدوير</string>
+    <string name="pip">صورة داخل صورة</string>
+    <string name="sub_delay">تأخير الترجمة</string>
+    <string name="audio_delay">تأخير الصوت</string>
+    <string name="load_sub">تحميل ملف ترجمة</string>
+    <string name="ab_loop">تكرار مقطع A-B</string>
+    <string name="hw_decode">فك الترميز بالهاردوير</string>
+    <string name="bg_play">تشغيل الصوت في الخلفية</string>
+    <string name="keep_screen">إبقاء الشاشة مضاءة</string>
+    <string name="video_info">معلومات الفيديو</string>
+    <string name="share">مشاركة</string>
+    <string name="open_file">فتح ملف من الجهاز</string>
+    <string name="mute">كتم</string>
+    <string name="unmute">إلغاء الكتم</string>
+    <string name="a_point">نقطة A</string>
+    <string name="b_point">نقطة B</string>
+    <string name="loop_off">إلغاء التكرار</string>
+    <string name="toast_on">مفعّل</string>
+    <string name="toast_off">متوقف</string>
+    <string name="sub_loaded">تم تحميل الترجمة</string>
+    <string name="sub_failed">مش قادر أحمّل الملف ده</string>
 </resources>

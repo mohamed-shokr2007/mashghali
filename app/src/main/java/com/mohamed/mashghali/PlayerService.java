@@ -272,7 +272,7 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
         try {
             Media m = new Media(libVlc, Uri.parse(t.uriString));
             if (!t.video) m.addOption(":no-video");
-            m.setHWDecoderEnabled(true, false);
+            m.setHWDecoderEnabled(Prefs.isHw(this), false);
             mp.setMedia(m);
             m.release();
             mp.setRate(Prefs.getSpeed(this));
@@ -354,6 +354,16 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
         try { mp.setTime(ms); } catch (Exception ignored) {}
         updateSession();
         notifyListeners();
+    }
+
+    public float getSpeed() {
+        return mp == null ? 1f : mp.getRate();
+    }
+
+    public void reload() {
+        long pos = position();
+        playCurrent();
+        if (pos > 1000) seekTo(pos);
     }
 
     public void setSpeed(float rate) {

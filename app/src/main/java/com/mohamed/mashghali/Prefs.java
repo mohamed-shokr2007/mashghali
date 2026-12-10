@@ -45,4 +45,20 @@ public class Prefs {
     public static float getSpeed(Context c) {
         return sp(c).getFloat("speed", 1f);
     }
+
+    public static void setHw(Context c, boolean on) {
+        sp(c).edit().putBoolean("hw", on).apply();
+    }
+
+    public static boolean isHw(Context c) {
+        return sp(c).getBoolean("hw", true);
+    }
+
+    public static void setBgPlay(Context c, boolean on) {
+        sp(c).edit().putBoolean("bgplay", on).apply();
+    }
+
+    public static boolean isBgPlay(Context c) {
+        return sp(c).getBoolean("bgplay", false);
+    }
 }
