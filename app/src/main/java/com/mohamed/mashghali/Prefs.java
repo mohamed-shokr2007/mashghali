@@ -80,6 +80,14 @@ public class Prefs {
         return sp(c).getString("silmap_" + key, null);
     }
 
+    public static void setLastError(Context c, String v) {
+        sp(c).edit().putString("last_error", v).apply();
+    }
+
+    public static String getLastError(Context c) {
+        return sp(c).getString("last_error", "");
+    }
+
     public static boolean isFav(Context c, long id) {
         return sp(c).getStringSet("favs", new HashSet<String>()).contains(String.valueOf(id));
     }

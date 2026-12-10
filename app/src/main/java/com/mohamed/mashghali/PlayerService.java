@@ -289,11 +289,42 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
         playCurrent();
     }
 
+    private android.os.ParcelFileDescriptor fdRef;
+
+    /**
+     * libvlc cannot open content:// MRLs, so play from the real file path when it is
+     * readable and fall back to an fd:// handle from the content resolver.
+     */
+    private Uri playUri(Track t) {
+        closeFd();
+        try {
+            if (t.path != null && t.path.length() > 0) {
+                java.io.File f = new java.io.File(t.path);
+                if (f.exists() && f.canRead()) return Uri.fromFile(f);
+            }
+        } catch (Throwable ignored) { }
+        try {
+            android.os.ParcelFileDescriptor pfd = getContentResolver()
+                    .openFileDescriptor(Uri.parse(t.uriString), "r");
+            if (pfd != null) {
+                fdRef = pfd;
+                return Uri.parse("fd://" + pfd.getFd());
+            }
+        } catch (Throwable ignored) { }
+        return Uri.parse(t.uriString);
+    }
+
+    private void closeFd() {
+        try {
+            if (fdRef != null) { fdRef.close(); fdRef = null; }
+        } catch (Throwable ignored) { }
+    }
+
     private void playCurrent() {
         Track t = current();
         if (t == null || mp == null || libVlc == null) return;
         try {
-            Media m = new Media(libVlc, Uri.parse(t.uriString));
+            Media m = new Media(libVlc, playUri(t));
             if (!t.video) m.addOption(":no-video");
             m.setHWDecoderEnabled(Prefs.isHw(this), false);
             mp.setMedia(m);
@@ -310,6 +341,8 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
             mp.play();
         } catch (Throwable e) {
             e.printStackTrace();
+            Prefs.setLastError(this, "playCurrent: " + e);
+            Toast.makeText(this, R.string.play_error + "\n" + e, Toast.LENGTH_LONG).show();
         }
         requestFocus();
         updateSession();
@@ -472,6 +505,7 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
 
     public void stopPlayback() {
         try { if (mp != null) mp.stop(); } catch (Exception ignored) {}
+        closeFd();
         queue.clear();
         index = -1;
         abandonFocus();
@@ -637,7 +671,10 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
                 else { updateSession(); updateNotification(); notifyListeners(); }
                 break;
             case MediaPlayer.Event.EncounteredError:
-                Toast.makeText(this, R.string.play_error, Toast.LENGTH_SHORT).show();
+                Track bad = current();
+                String what = bad == null ? "" : (bad.path == null || bad.path.length() == 0 ? bad.uriString : bad.path);
+                Prefs.setLastError(this, "EncounteredError: " + what);
+                Toast.makeText(this, R.string.play_error + "\n" + what, Toast.LENGTH_LONG).show();
                 updateSession();
                 notifyListeners();
                 break;
