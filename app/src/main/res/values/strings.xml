@@ -72,4 +72,9 @@
     <string name="toast_off">متوقف</string>
     <string name="sub_loaded">تم تحميل الترجمة</string>
     <string name="sub_failed">مش قادر أحمّل الملف ده</string>
+    <string name="screenshot">لقطة شاشة</string>
+    <string name="screenshot_ok">اتحفظت في الاستوديو</string>
+    <string name="screenshot_fail">مش قادر آخد لقطة هنا</string>
+    <string name="frame_forward">إطار للأمام</string>
+    <string name="frame_back">إطار للخلف</string>
 </resources>

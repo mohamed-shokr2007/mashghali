@@ -1,18 +1,24 @@
 package com.mohamed.mashghali;
 
 import android.app.PictureInPictureParams;
+import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.media.MediaMetadataRetriever;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Rational;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
+import android.view.PixelCopy;
+import android.view.SurfaceView;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.WindowManager;
@@ -22,6 +28,8 @@ import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.io.OutputStream;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -66,6 +74,13 @@ public class VideoPlayerActivity extends AppCompatActivity {
     private float startBrightness = 0.5f;
     private float zoom = 1f;
     private boolean tempSpeed = false;
+    private MediaMetadataRetriever mmr;
+    private String mmrUri = "";
+    private int thumbSeq = 0;
+    private View prevBox;
+    private ImageView prevImg;
+    private TextView prevTime;
+    private final Handler thumbH = new Handler(Looper.getMainLooper());
 
     private long aPos = -1, bPos = -1;
 
@@ -117,6 +132,15 @@ public class VideoPlayerActivity extends AppCompatActivity {
         back10 = findViewById(R.id.v_back10);
         fwd10 = findViewById(R.id.v_fwd10);
         seek = findViewById(R.id.v_seek);
+        prevBox = findViewById(R.id.v_preview);
+        prevImg = findViewById(R.id.v_preview_img);
+        prevTime = findViewById(R.id.v_preview_time);
+        prevBox.post(new Runnable() {
+            @Override public void run() {
+                int hh = prevBox.getHeight() > 0 ? prevBox.getHeight() : dp(96);
+                prevBox.setTranslationY(-(hh + dp(8)));
+            }
+        });
         title = findViewById(R.id.v_title);
         sub = findViewById(R.id.v_sub);
         pos = findViewById(R.id.v_pos);
@@ -196,15 +220,19 @@ public class VideoPlayerActivity extends AppCompatActivity {
 
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
-                if (fromUser) pos.setText(Fmt.time(progress));
+                if (!fromUser) return;
+                pos.setText(Fmt.time(progress));
+                showPreview(progress, sb);
             }
             @Override public void onStartTrackingTouch(SeekBar sb) {
                 dragging = true;
                 h.removeCallbacks(hideControls);
+                setControlsVisible(true);
             }
             @Override public void onStopTrackingTouch(SeekBar sb) {
                 dragging = false;
                 if (svc != null) svc.seekTo(sb.getProgress());
+                hidePreviewSoon();
                 scheduleHide();
             }
         });
@@ -529,7 +557,10 @@ public class VideoPlayerActivity extends AppCompatActivity {
                 muted ? getString(R.string.unmute) : getString(R.string.mute),
                 getString(R.string.video_info),
                 getString(R.string.open_file),
-                getString(R.string.share)
+                getString(R.string.share),
+                getString(R.string.screenshot),
+                getString(R.string.frame_forward),
+                getString(R.string.frame_back)
         };
         new AlertDialog.Builder(this).setTitle(R.string.more)
                 .setItems(items, new DialogInterface.OnClickListener() {
@@ -546,6 +577,9 @@ public class VideoPlayerActivity extends AppCompatActivity {
                             case 8: showInfo(); break;
                             case 9: pickFile(); break;
                             case 10: shareCurrent(); break;
+                            case 11: takeScreenshot(); break;
+                            case 12: stepFrame(1); break;
+                            case 13: stepFrame(-1); break;
                             default: break;
                         }
                     }
@@ -750,5 +784,158 @@ public class VideoPlayerActivity extends AppCompatActivity {
         hint.setVisibility(View.GONE);
         gaugeLeft.setVisibility(View.GONE);
         gaugeRight.setVisibility(View.GONE);
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void showPreview(int ms, SeekBar sb) {
+        if (prevBox == null) return;
+        prevBox.setVisibility(View.VISIBLE);
+        prevTime.setText(Fmt.time(ms));
+        int w = sb.getWidth();
+        int thumb = sb.getThumbOffset();
+        float ratio = sb.getMax() <= 0 ? 0f : (float) ms / sb.getMax();
+        int trackW = Math.max(1, w - 2 * thumb);
+        float cx = sb.getLeft() + thumb + ratio * trackW;
+        View parent = (View) prevBox.getParent();
+        float pw = parent.getWidth();
+        float half = prevBox.getWidth() / 2f;
+        float left = Math.max(half, Math.min(pw - half, cx));
+        prevBox.setTranslationX(left - half - prevBox.getLeft());
+        loadThumb(ms);
+    }
+
+    private void hidePreviewSoon() {
+        thumbH.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (prevBox != null) prevBox.setVisibility(View.GONE);
+            }
+        }, 600);
+    }
+
+    private void loadThumb(final int ms) {
+        final int seq = ++thumbSeq;
+        final String uri = currentUriString();
+        if (uri == null) return;
+        if (mmr == null || !uri.equals(mmrUri)) {
+            releaseRetriever();
+            try {
+                mmr = new MediaMetadataRetriever();
+                mmr.setDataSource(this, Uri.parse(uri));
+                mmrUri = uri;
+            } catch (Throwable t) {
+                releaseRetriever();
+                return;
+            }
+        }
+        final MediaMetadataRetriever r = mmr;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                Bitmap bmp = null;
+                try {
+                    bmp = r.getFrameAtTime(ms * 1000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                } catch (Throwable ignored) { }
+                final Bitmap fb = bmp;
+                thumbH.post(new Runnable() {
+                    @Override public void run() {
+                        if (seq != thumbSeq || prevImg == null) return;
+                        if (fb != null) prevImg.setImageBitmap(fb);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private String currentUriString() {
+        Track t = svc == null ? null : svc.current();
+        return t == null || t.uriString == null || t.uriString.isEmpty() ? null : t.uriString;
+    }
+
+    private void releaseRetriever() {
+        if (mmr != null) {
+            try { mmr.release(); } catch (Throwable ignored) { }
+            mmr = null;
+            mmrUri = "";
+        }
+    }
+
+    private void stepFrame(int dir) {
+        if (svc == null) return;
+        try {
+            if (svc.isPlaying()) svc.pause();
+            long frame = 1000L / 30L;
+            long target = svc.position() + dir * frame;
+            if (target < 0) target = 0;
+            svc.seekTo(target);
+            flash(Fmt.time(target));
+        } catch (Throwable t) {
+            flash(getString(R.string.please_retry));
+        }
+    }
+
+    private void takeScreenshot() {
+        final View root = findViewById(android.R.id.content);
+        SurfaceView sv = findSurfaceView(videoLayout);
+        if (sv != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            final Bitmap bmp = Bitmap.createBitmap(Math.max(1, sv.getWidth()), Math.max(1, sv.getHeight()), Bitmap.Config.ARGB_8888);
+            try {
+                PixelCopy.request(sv, bmp, new PixelCopy.OnPixelCopyFinishedListener() {
+                    @Override public void onPixelCopyFinished(int result) {
+                        if (result == PixelCopy.SUCCESS) saveShot(bmp);
+                        else { Toast.makeText(VideoPlayerActivity.this, R.string.screenshot_fail, Toast.LENGTH_SHORT).show(); bmp.recycle(); }
+                    }
+                }, new Handler(Looper.getMainLooper()));
+                return;
+            } catch (Throwable ignored) { }
+        }
+        try {
+            Bitmap bmp = Bitmap.createBitmap(Math.max(1, root.getWidth()), Math.max(1, root.getHeight()), Bitmap.Config.ARGB_8888);
+            root.draw(new android.graphics.Canvas(bmp));
+            saveShot(bmp);
+        } catch (Throwable t) {
+            Toast.makeText(this, R.string.screenshot_fail, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private SurfaceView findSurfaceView(View v) {
+        if (v == null) return null;
+        if (v instanceof SurfaceView) return (SurfaceView) v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                SurfaceView s = findSurfaceView(g.getChildAt(i));
+                if (s != null) return s;
+            }
+        }
+        return null;
+    }
+
+    private void saveShot(Bitmap bmp) {
+        String name = "Mashghali_" + System.currentTimeMillis() + ".png";
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                cv.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Mashghali");
+                Uri out = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                if (out == null) throw new java.io.IOException("no uri");
+                OutputStream os = getContentResolver().openOutputStream(out);
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, os);
+                if (os != null) os.close();
+            } else {
+                java.io.File dir = new java.io.File(getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES), "Mashghali");
+                if (!dir.exists()) dir.mkdirs();
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(new java.io.File(dir, name));
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+                fos.close();
+            }
+            Toast.makeText(this, R.string.screenshot_ok, Toast.LENGTH_SHORT).show();
+        } catch (Throwable t) {
+            Toast.makeText(this, R.string.screenshot_fail, Toast.LENGTH_SHORT).show();
+        }
+        if (!bmp.isRecycled()) bmp.recycle();
     }
 }

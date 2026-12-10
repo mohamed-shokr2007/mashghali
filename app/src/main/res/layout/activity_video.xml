@@ -238,6 +238,10 @@
             android:paddingBottom="8dp"
             android:background="@drawable/bg_scrim_bottom">
 
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -334,6 +338,35 @@
                     android:tint="@android:color/white"
                     android:contentDescription="@string/pip" />
             </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/v_preview"
+                    android:layout_width="132dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|start"
+                    android:orientation="vertical"
+                    android:padding="3dp"
+                    android:visibility="gone"
+                    android:background="@drawable/bg_hint">
+
+                    <ImageView
+                        android:id="@+id/v_preview_img"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:scaleType="centerCrop"
+                        android:background="@drawable/bg_art"
+                        android:contentDescription="@string/app_name" />
+
+                    <TextView
+                        android:id="@+id/v_preview_time"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:paddingTop="2dp"
+                        android:textSize="11sp"
+                        android:textColor="@android:color/white" />
+                </LinearLayout>
+
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 

@@ -72,4 +72,9 @@
     <string name="toast_off">Off</string>
     <string name="sub_loaded">Subtitle loaded</string>
     <string name="sub_failed">Cannot load this file</string>
+    <string name="screenshot">Screenshot</string>
+    <string name="screenshot_ok">Saved to gallery</string>
+    <string name="screenshot_fail">Could not capture this screen</string>
+    <string name="frame_forward">Frame forward</string>
+    <string name="frame_back">Frame back</string>
 </resources>
