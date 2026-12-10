@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مشغلي</string>
+    <string name="tab_songs">الأغاني</string>
+    <string name="tab_albums">الألبومات</string>
+    <string name="tab_artists">الفنانون</string>
+    <string name="tab_videos">الفيديو</string>
+    <string name="tab_folders">المجلدات</string>
+    <string name="no_songs">لا توجد أغاني على الجهاز</string>
+    <string name="no_videos">لا توجد فيديوهات على الجهاز</string>
+    <string name="no_items">لا يوجد شيء هنا</string>
+    <string name="no_results">لا توجد نتائج</string>
+    <string name="play">تشغيل</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="next">التالي</string>
+    <string name="prev">السابق</string>
+    <string name="stop">إيقاف</string>
+    <string name="nothing_playing">لا شيء قيد التشغيل</string>
+    <string name="playback_channel">التشغيل</string>
+    <string name="play_error">تعذّر تشغيل هذا الملف</string>
+    <string name="sleep_done">تم إيقاف التشغيل بمؤقّت النوم</string>
+    <string name="sleep_timer">مؤقّت النوم</string>
+    <string name="timer_set">تم ضبط المؤقّت</string>
+    <string name="timer_off">أُلغي المؤقّت</string>
+    <string name="open_url">فتح رابط أو بث</string>
+    <string name="favorites">المفضلة</string>
+    <string name="menu_play_next">تشغيل بعد الحالي</string>
+    <string name="menu_add_queue">إضافة إلى قائمة التشغيل</string>
+    <string name="menu_fav">إضافة إلى المفضلة</string>
+    <string name="menu_unfav">إزالة من المفضلة</string>
+    <string name="menu_details">تفاصيل</string>
+    <string name="done">تم</string>
+    <string name="need_permission">نحتاج إذن قراءة الملفات لعرض الموسيقى والفيديو</string>
+    <string name="please_retry">جرّب مرة أخرى بعد لحظة</string>
+    <string name="equalizer">موازن الصوت</string>
+    <string name="eq_off">بدون موازن</string>
+    <string name="speed">السرعة</string>
+    <string name="subtitles">الترجمة</string>
+    <string name="audio_track">المسار الصوتي</string>
+    <string name="none_available">لا يوجد بدائل متاحة</string>
+    <string name="volume">الصوت</string>
+    <string name="brightness">السطوع</string>
+    <string name="no_pip">الصورة داخل الصورة غير مدعومة على هذا الجهاز</string>
+    <string name="unknown_album">ألبوم غير معروف</string>
+    <string name="search_hint">ابحث عن أغنية أو فيديو</string>
+</resources>

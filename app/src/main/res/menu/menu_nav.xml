@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/tab_songs" android:icon="@drawable/ic_note" android:title="@string/tab_songs" />
+    <item android:id="@+id/tab_albums" android:icon="@drawable/ic_album" android:title="@string/tab_albums" />
+    <item android:id="@+id/tab_artists" android:icon="@drawable/ic_person" android:title="@string/tab_artists" />
+    <item android:id="@+id/tab_videos" android:icon="@drawable/ic_movie" android:title="@string/tab_videos" />
+    <item android:id="@+id/tab_folders" android:icon="@drawable/ic_folder" android:title="@string/tab_folders" />
+</menu>
