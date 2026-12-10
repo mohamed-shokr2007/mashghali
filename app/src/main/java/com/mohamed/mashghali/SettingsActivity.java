@@ -80,7 +80,7 @@ public class SettingsActivity extends AppCompatActivity {
             @Override public void onClick(View v) { pickPost(); }
         });
 
-        row(R.id.set_about, getString(R.string.about), getString(R.string.app_name) + " 3.0");
+        row(R.id.set_about, getString(R.string.about), getString(R.string.app_name) + " 3.1");
         findViewById(R.id.set_about).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 new AlertDialog.Builder(SettingsActivity.this)
