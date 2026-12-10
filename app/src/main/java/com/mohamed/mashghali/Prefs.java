@@ -61,4 +61,40 @@ public class Prefs {
     public static boolean isBgPlay(Context c) {
         return sp(c).getBoolean("bgplay", false);
     }
+
+    public static void setResume(Context c, boolean on) {
+        sp(c).edit().putBoolean("resume", on).apply();
+    }
+
+    public static boolean isResume(Context c) {
+        return sp(c).getBoolean("resume", true);
+    }
+
+    public static void setKeepScreen(Context c, boolean on) {
+        sp(c).edit().putBoolean("keepscreen", on).apply();
+    }
+
+    public static boolean isKeepScreen(Context c) {
+        return sp(c).getBoolean("keepscreen", false);
+    }
+
+    public static void setTheme(Context c, int mode) {
+        sp(c).edit().putInt("theme", mode).apply();
+    }
+
+    public static int getTheme(Context c) {
+        return sp(c).getInt("theme", 0);
+    }
+
+    public static void setRestartFinished(Context c, boolean on) {
+        sp(c).edit().putBoolean("restart_finished", on).apply();
+    }
+
+    public static boolean isRestartFinished(Context c) {
+        return sp(c).getBoolean("restart_finished", true);
+    }
+
+    public static void clearPos(Context c, String key) {
+        sp(c).edit().remove("pos_" + key).apply();
+    }
 }

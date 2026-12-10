@@ -79,4 +79,16 @@
     <string name="frame_back">إطار للخلف</string>
     <string name="screen_locked">الشاشة مقفولة — اللمس مش بيأثر</string>
     <string name="screen_unlocked">اتفك القفل</string>
+    <string name="settings">الإعدادات</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_playback">التشغيل</string>
+    <string name="settings_about">حول</string>
+    <string name="settings_resume">استكمال من آخر نقطة</string>
+    <string name="theme">الثيم</string>
+    <string name="theme_system">زي ثيم الجهاز</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">غامق</string>
+    <string name="about">حول التطبيق</string>
+    <string name="about_body">مشغلي — مشغل صوت وفيديو مبني على محرك libvlc (نفس محرك VLC).</string>
+    <string name="settings_restart">ابدأ من الأول لو الملف خلص</string>
 </resources>

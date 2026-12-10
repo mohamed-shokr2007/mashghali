@@ -68,6 +68,13 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
     private AudioManager am;
     private AudioFocusRequest afr;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private long pendingResume = -1;
+    private final Runnable saveTick = new Runnable() {
+        @Override public void run() {
+            savePosNow();
+            handler.postDelayed(this, 5000);
+        }
+    };
     private final Random rnd = new Random();
 
     private final ArrayList<Track> queue = new ArrayList<>();
@@ -147,6 +154,7 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
         }
         startForegroundCompat(buildNotification());
         handler.postDelayed(tick, 1000);
+        handler.postDelayed(saveTick, 5000);
     }
 
     @Override
@@ -277,6 +285,11 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
             m.release();
             mp.setRate(Prefs.getSpeed(this));
             applyEq();
+            pendingResume = -1;
+            if (Prefs.isResume(this)) {
+                long saved = Prefs.getPos(this, String.valueOf(t.id));
+                if (saved > 3000) pendingResume = saved;
+            }
             mp.play();
         } catch (Throwable e) {
             e.printStackTrace();
@@ -442,6 +455,20 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
         }
     }
 
+    private String posKey(Track t) {
+        return t == null ? null : String.valueOf(t.id);
+    }
+
+    private void savePosNow() {
+        try {
+            Track t = current();
+            if (t == null || mp == null) return;
+            if (!mp.isPlaying()) return;
+            long p = mp.getTime();
+            if (p > 1000) Prefs.savePos(this, posKey(t), p);
+        } catch (Throwable ignored) { }
+    }
+
     // ---------- events ----------
 
     @Override
@@ -449,6 +476,13 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
         switch (event.type) {
             case MediaPlayer.Event.Playing:
                 userPaused = false;
+                if (pendingResume > 0) {
+                    long d = duration();
+                    if (d <= 0 || pendingResume < d - 2000) {
+                        try { mp.setTime(pendingResume); } catch (Throwable ignored) { }
+                    }
+                    pendingResume = -1;
+                }
                 applyEq();
                 updateSession();
                 updateNotification();
@@ -461,6 +495,10 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
                 notifyListeners();
                 break;
             case MediaPlayer.Event.EndReached:
+                if (Prefs.isRestartFinished(this)) {
+                    Track done = current();
+                    if (done != null) Prefs.clearPos(this, posKey(done));
+                }
                 if (repeat == 2) playCurrent();
                 else if (index + 1 < queue.size()) { index++; playCurrent(); }
                 else if (repeat == 1 && !queue.isEmpty()) { index = 0; playCurrent(); }

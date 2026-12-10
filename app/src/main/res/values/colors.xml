@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0B0B12</color>
-    <color name="surface">#15151F</color>
-    <color name="surface2">#1E1E2A</color>
-    <color name="accent">#B39DFF</color>
-    <color name="onAccent">#14121C</color>
-    <color name="text">#EDEDF2</color>
-    <color name="muted">#9A9AAC</color>
-    <color name="ic_bg">#241B3A</color>
+    <!-- Apple system palette - light -->
+    <color name="bg">#F2F2F7</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface2">#E5E5EA</color>
+    <color name="accent">#007AFF</color>
+    <color name="onAccent">#FFFFFF</color>
+    <color name="text">#1C1C1E</color>
+    <color name="muted">#8E8E93</color>
+    <color name="ic_bg">#EFEFF4</color>
+    <color name="card">#FFFFFF</color>
+    <color name="stroke">#14000000</color>
+    <color name="panel">#F2FFFFFF</color>
+    <color name="pill">#E9E9EE</color>
+    <color name="grad_top">#E8E2FF</color>
+    <color name="grad_bottom">#F2F2F7</color>
+    <color name="scrim_start">#F2F2F7F2</color>
+    <color name="scrim_mid">#A6F2F2F7</color>
 </resources>

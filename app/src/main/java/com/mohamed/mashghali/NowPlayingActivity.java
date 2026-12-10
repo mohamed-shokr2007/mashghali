@@ -4,6 +4,7 @@ import android.content.ContentUris;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,7 +26,7 @@ import org.videolan.libvlc.MediaPlayer;
 
 public class NowPlayingActivity extends AppCompatActivity {
 
-    private ImageView art;
+    private ImageView art, bgart;
     private TextView title, artist, pos, dur;
     private SeekBar seek;
     private ImageButton play, prev, next, shuffle, repeat, eq, speed, sleep, fav;
@@ -51,6 +52,7 @@ public class NowPlayingActivity extends AppCompatActivity {
             getSupportActionBar().setTitle("");
         }
         art = findViewById(R.id.art);
+        bgart = findViewById(R.id.bgart);
         title = findViewById(R.id.title);
         artist = findViewById(R.id.artist);
         pos = findViewById(R.id.pos);
@@ -189,6 +191,13 @@ public class NowPlayingActivity extends AppCompatActivity {
                 Uri artUri = ContentUris.withAppendedId(
                         Uri.parse("content://media/external/audio/albumart"), t.albumId);
                 Glide.with(this).load(artUri).centerCrop().placeholder(R.drawable.ic_note).into(art);
+                Glide.with(this).load(artUri).centerCrop().placeholder(R.drawable.ic_note).into(bgart);
+                if (Build.VERSION.SDK_INT >= 31 && bgart != null) {
+                    try {
+                        bgart.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                                45f, 45f, android.graphics.Shader.TileMode.CLAMP));
+                    } catch (Throwable ignored) { }
+                }
             } else {
                 art.setImageResource(R.drawable.ic_note);
             }

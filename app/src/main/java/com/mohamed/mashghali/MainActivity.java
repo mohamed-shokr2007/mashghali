@@ -55,6 +55,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        int tm = Prefs.getTheme(this);
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(tm == 1
+                ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                : tm == 2 ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
         setContentView(R.layout.activity_main);
         Toolbar tb = findViewById(R.id.toolbar);
         setSupportActionBar(tb);
@@ -237,6 +242,9 @@ public class MainActivity extends AppCompatActivity {
             return true;
         } else if (id == R.id.action_fav) {
             openFavorites();
+            return true;
+        } else if (id == R.id.action_settings) {
+            startActivity(new Intent(this, SettingsActivity.class));
             return true;
         } else if (id == R.id.action_sleep) {
             sleepTimer();

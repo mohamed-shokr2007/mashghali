@@ -68,5 +68,9 @@
             android:name=".PlayerService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+            <activity
+            android:name=".SettingsActivity"
+            android:label="@string/settings"
+            android:theme="@style/SettingsTheme" />
     </application>
 </manifest>
