@@ -154,6 +154,20 @@ public class VideoPlayerActivity extends AppCompatActivity {
         gaugeRightText = findViewById(R.id.gauge_right_text);
 
         goFullscreen();
+        final View bottomPanel = findViewById(R.id.v_bottom);
+        if (bottomPanel != null) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
+                    findViewById(android.R.id.content),
+                    new androidx.core.view.OnApplyWindowInsetsListener() {
+                        @Override public androidx.core.view.WindowInsetsCompat onApplyWindowInsets(
+                                View view, androidx.core.view.WindowInsetsCompat insets) {
+                            int b = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom;
+                            bottomPanel.setPadding(bottomPanel.getPaddingLeft(), bottomPanel.getPaddingTop(),
+                                    bottomPanel.getPaddingRight(), b + dp(8));
+                            return insets;
+                        }
+                    });
+        }
         svc = PlayerService.get();
         if (svc == null) {
             Toast.makeText(this, R.string.please_retry, Toast.LENGTH_SHORT).show();

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">مشغلي</string>
+    <string name="app_name">كاسيت</string>
     <string name="tab_songs">الأغاني</string>
     <string name="tab_albums">الألبومات</string>
     <string name="tab_artists">الفنانون</string>
@@ -89,6 +89,6 @@
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">غامق</string>
     <string name="about">حول التطبيق</string>
-    <string name="about_body">مشغلي — مشغل صوت وفيديو مبني على محرك libvlc (نفس محرك VLC).</string>
+    <string name="about_body">كاسيت — مشغل صوت وفيديو مبني على محرك libvlc (نفس محرك VLC).</string>
     <string name="settings_restart">ابدأ من الأول لو الملف خلص</string>
 </resources>

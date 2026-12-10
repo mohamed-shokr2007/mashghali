@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mashghali</string>
+    <string name="app_name">Cassette</string>
     <string name="tab_songs">Songs</string>
     <string name="tab_albums">Albums</string>
     <string name="tab_artists">Artists</string>
@@ -89,6 +89,6 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="about">About</string>
-    <string name="about_body">Mashghali - audio and video player built on the libvlc engine (same as VLC).</string>
+    <string name="about_body">Cassette - audio and video player built on the libvlc engine (same as VLC).</string>
     <string name="settings_restart">Restart finished files from the beginning</string>
 </resources>

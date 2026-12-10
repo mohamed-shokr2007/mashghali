@@ -13,7 +13,7 @@
     <color name="stroke">#14000000</color>
     <color name="panel">#F2FFFFFF</color>
     <color name="pill">#E9E9EE</color>
-    <color name="grad_top">#E8E2FF</color>
+    <color name="grad_top">#E8F0FF</color>
     <color name="grad_bottom">#F2F2F7</color>
     <color name="scrim_start">#F2F2F7F2</color>
     <color name="scrim_mid">#A6F2F2F7</color>

@@ -55,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        applyNavInsets();
         int tm = Prefs.getTheme(this);
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(tm == 1
                 ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
@@ -251,6 +252,20 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void applyNavInsets() {
+        final View nav = findViewById(R.id.nav);
+        if (nav == null) return;
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(nav,
+                new androidx.core.view.OnApplyWindowInsetsListener() {
+                    @Override public androidx.core.view.WindowInsetsCompat onApplyWindowInsets(
+                            View v, androidx.core.view.WindowInsetsCompat insets) {
+                        int b = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom;
+                        v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), b);
+                        return insets;
+                    }
+                });
     }
 
     private void openUrl() {

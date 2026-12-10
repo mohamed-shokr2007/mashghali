@@ -19,7 +19,7 @@ public class SettingsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_settings);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle(R.string.settings);
+            getSupportActionBar().setTitle(R.string.app_name);
         }
 
         row(R.id.set_theme, getString(R.string.theme), themeLabel());
@@ -48,7 +48,7 @@ public class SettingsActivity extends AppCompatActivity {
             @Override public void onClick(View v) { pickSpeed(); }
         });
 
-        row(R.id.set_about, getString(R.string.about), getString(R.string.app_name) + " 1.5");
+        row(R.id.set_about, getString(R.string.about), getString(R.string.app_name) + " 1.9");
         findViewById(R.id.set_about).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 new AlertDialog.Builder(SettingsActivity.this)
