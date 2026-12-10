@@ -91,4 +91,22 @@
     <string name="about">About</string>
     <string name="about_body">Cassette - audio and video player built on the libvlc engine (same as VLC).</string>
     <string name="settings_restart">Restart finished files from the beginning</string>
+    <string name="lyrics">Lyrics</string>
+    <string name="lyrics_none">No lyrics for this file</string>
+    <string name="settings_lyrics">Show synced lyrics</string>
+    <string name="eq_hint">Drag each band to shape the sound - changes apply live</string>
+    <string name="eq_preamp">Preamp</string>
+    <string name="eq_presets">Presets</string>
+    <string name="eq_reset">Reset equalizer</string>
+    <string name="eq_custom">Custom equalizer</string>
+    <string name="widget_idle">Ready to play</string>
+    <string name="widget_name">Cassette player</string>
+    <string name="playlists">Playlists</string>
+    <string name="pl_new">+ New playlist</string>
+    <string name="pl_name_hint">Playlist name</string>
+    <string name="pl_delete">Delete playlist</string>
+    <string name="pl_empty">Playlist is empty</string>
+    <string name="most_played">Most played</string>
+    <string name="add_to_playlist">Add to playlist</string>
+    <string name="add_to_playlist_none">No playlists yet - create one from Playlists</string>
 </resources>

@@ -10,5 +10,7 @@
     <item android:id="@+id/action_fav" android:title="@string/favorites" app:showAsAction="never" />
     <item android:id="@+id/action_url" android:title="@string/open_url" app:showAsAction="never" />
     <item android:id="@+id/action_sleep" android:title="@string/sleep_timer" app:showAsAction="never" />
+    <item android:id="@+id/action_playlists" android:title="@string/playlists" app:showAsAction="never" />
+    <item android:id="@+id/action_most" android:title="@string/most_played" app:showAsAction="never" />
     <item android:id="@+id/action_settings" android:title="@string/settings" app:showAsAction="never" />
 </menu>

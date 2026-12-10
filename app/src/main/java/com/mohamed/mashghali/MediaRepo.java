@@ -56,6 +56,9 @@ public class MediaRepo {
                     t.folder = folderOf(t.path);
                     t.video = false;
                     if (t.title.length() == 0) t.title = nameOf(t.path);
+                    t.title = Prefs.meta(ctx, t, "title", t.title);
+                    t.artist = Prefs.meta(ctx, t, "artist", t.artist);
+                    t.album = Prefs.meta(ctx, t, "album", t.album);
                     if (t.duration >= 5000) s.add(t);
                 }
             }
@@ -92,6 +95,8 @@ public class MediaRepo {
                     t.uriString = ContentUris.withAppendedId(vu, t.id).toString();
                     t.video = true;
                     if (t.title.length() == 0) t.title = nameOf(t.path);
+                    t.title = Prefs.meta(ctx, t, "title", t.title);
+                    t.album = Prefs.meta(ctx, t, "album", t.album);
                     v.add(t);
                 }
             }

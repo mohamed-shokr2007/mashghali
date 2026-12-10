@@ -1,6 +1,7 @@
 package com.mohamed.mashghali;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -45,6 +46,12 @@ public class MainActivity extends AppCompatActivity {
     private long lastTrackId = -1;
 
     private final Handler h = new Handler(Looper.getMainLooper());
+    private final android.content.BroadcastReceiver libChanged = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) {
+            loadData();
+        }
+    };
+    private boolean libReg = false;
     private final Runnable refresh = new Runnable() {
         @Override
         public void run() {
@@ -111,12 +118,24 @@ public class MainActivity extends AppCompatActivity {
         PlayerService s = PlayerService.get();
         if (s != null) s.addListener(refresh);
         h.postDelayed(refresh, 400);
+        try {
+            android.content.IntentFilter f = new android.content.IntentFilter(Util.LIB_CHANGED);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(libChanged, f, Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(libChanged, f);
+            libReg = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
     protected void onStop() {
         PlayerService s = PlayerService.get();
         if (s != null) s.removeListener(refresh);
+        if (libReg) {
+            try { unregisterReceiver(libChanged); } catch (Exception e) { e.printStackTrace(); }
+            libReg = false;
+        }
         super.onStop();
     }
 
@@ -244,6 +263,12 @@ public class MainActivity extends AppCompatActivity {
         } else if (id == R.id.action_fav) {
             openFavorites();
             return true;
+        } else if (id == R.id.action_playlists) {
+            startActivity(new Intent(this, PlaylistsActivity.class));
+            return true;
+        } else if (id == R.id.action_most) {
+            openMostPlayed();
+            return true;
         } else if (id == R.id.action_settings) {
             startActivity(new Intent(this, SettingsActivity.class));
             return true;
@@ -266,6 +291,28 @@ public class MainActivity extends AppCompatActivity {
                         return insets;
                     }
                 });
+    }
+
+    private void openMostPlayed() {
+        if (!MediaRepo.loaded) MediaRepo.scan(this);
+        final java.util.ArrayList<Track> list = new java.util.ArrayList<>(MediaRepo.songs);
+        java.util.Collections.sort(list, new java.util.Comparator<Track>() {
+            @Override public int compare(Track a, Track b) {
+                return Prefs.playCount(MainActivity.this, b.id) - Prefs.playCount(MainActivity.this, a.id);
+            }
+        });
+        java.util.ArrayList<Track> top = new java.util.ArrayList<>();
+        for (Track t : list) {
+            if (Prefs.playCount(this, t.id) > 0) top.add(t);
+            if (top.size() >= 100) break;
+        }
+        if (top.isEmpty()) {
+            android.widget.Toast.makeText(this, R.string.pl_empty, android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Holder.title = getString(R.string.most_played);
+        Holder.tracks = top;
+        startActivity(new Intent(this, TrackListActivity.class));
     }
 
     private void openUrl() {

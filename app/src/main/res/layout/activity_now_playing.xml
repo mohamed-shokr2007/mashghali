@@ -66,6 +66,15 @@
         android:textSize="13sp"
         android:textColor="@color/muted" />
 
+    <TextView
+        android:id="@+id/lyric"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="12sp"
+        android:textColor="@color/accent" />
+
     <SeekBar
         android:id="@+id/seek"
         android:layout_width="match_parent"
@@ -187,6 +196,16 @@
             android:src="@drawable/ic_timer"
             android:tint="@color/text"
             android:contentDescription="@string/sleep_timer" />
+
+        <ImageButton
+            android:id="@+id/lyrics"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_lyrics"
+            android:tint="@color/text"
+            android:contentDescription="@string/lyrics" />
 
         <ImageButton
             android:id="@+id/fav"

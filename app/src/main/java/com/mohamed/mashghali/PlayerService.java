@@ -103,9 +103,14 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
         }
     };
 
+    private final android.content.BroadcastReceiver noisyReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, android.content.Intent intent) {
+            if (android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) pause();
+        }
+    };
+
     private final AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
-        @Override
-        public void onAudioFocusChange(int change) {
+        @Override public void onAudioFocusChange(int change) {
             if (change == AudioManager.AUDIOFOCUS_LOSS) {
                 pause();
             } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
@@ -113,7 +118,7 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
             } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
                 if (mp != null) mp.setVolume(25);
             } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
-                if (mp != null) mp.setVolume(volume);
+                applyVolume();
             }
         }
     };
@@ -129,13 +134,19 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
                     "--audio-time-stretch", "--no-drop-late-frames", "--no-skip-frames")));
             mp = new MediaPlayer(libVlc);
             mp.setEventListener(this);
-            mp.setVolume(volume);
+            applyVolume();
         } catch (Throwable t) {
             t.printStackTrace();
         }
+        handler.postDelayed(silCheck, 1500);
         session = new MediaSessionCompat(this, "Mashghali");
-        session.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS
-                | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        try {
+            session.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS
+                    | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
+            session.setMediaButtonReceiver(androidx.media.session.MediaButtonReceiver
+                    .buildMediaButtonPendingIntent(this,
+                            android.support.v4.media.session.PlaybackStateCompat.ACTION_PLAY_PAUSE));
+        } catch (Throwable ignored) { }
         session.setCallback(new MediaSessionCompat.Callback() {
             @Override public void onPlay() { play(); }
             @Override public void onPause() { pause(); }
@@ -155,6 +166,9 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
         startForegroundCompat(buildNotification());
         handler.postDelayed(tick, 1000);
         handler.postDelayed(saveTick, 5000);
+        try {
+            registerReceiver(noisyReceiver, new android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+        } catch (Throwable ignored) { }
     }
 
     @Override
@@ -176,6 +190,7 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
 
     @Override
     public void onDestroy() {
+        try { unregisterReceiver(noisyReceiver); } catch (Throwable ignored) { }
         handler.removeCallbacksAndMessages(null);
         try { unregisterReceiver(noisy); } catch (Exception ignored) {}
         try { if (session != null) { session.setActive(false); session.release(); } } catch (Exception ignored) {}
@@ -283,8 +298,10 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
             m.setHWDecoderEnabled(Prefs.isHw(this), false);
             mp.setMedia(m);
             m.release();
+            Prefs.bumpPlay(this, t.id);
             mp.setRate(Prefs.getSpeed(this));
             applyEq();
+            applyEqCustomIfSet();
             pendingResume = -1;
             if (Prefs.isResume(this)) {
                 long saved = Prefs.getPos(this, String.valueOf(t.id));
@@ -387,17 +404,56 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
 
     public void setVolume(int v) {
         volume = Math.max(0, Math.min(100, v));
-        if (mp != null) mp.setVolume(volume);
+        applyVolume();
         notifyListeners();
+    }
+
+    /** volume * boost, applied to the engine. libvlc accepts up to 200%. */
+    public void applyVolume() {
+        applyVolume(1f);
+    }
+
+    private void applyVolume(float k) {
+        if (mp == null) return;
+        int pct = Prefs.getBoost(this);
+        int v = (int) ((volume * pct / 100f) * Math.max(0f, k));
+        try {
+            mp.setVolume(Math.max(0, Math.min(v, 200)));
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    public void refreshBoost() {
+        applyVolume();
     }
 
     public int getVolume() {
         return volume;
     }
 
+    public void applyCustomEq(float[] gains, float preamp, int bands) {
+        if (mp == null) return;
+        try {
+            MediaPlayer.Equalizer eq = MediaPlayer.Equalizer.create();
+            int count = MediaPlayer.Equalizer.getBandCount();
+            for (int i = 0; i < count && i < bands && i < gains.length; i++) eq.setAmp(i, gains[i]);
+            eq.setPreAmp(preamp);
+            mp.setEqualizer(eq);
+        } catch (Throwable ignored) { }
+    }
+
     public void setEqPreset(int preset) {
         Prefs.setEq(this, preset);
         applyEq();
+    }
+
+    private void applyEqCustomIfSet() {
+        try {
+            if (!Prefs.isEqCustom(this)) return;
+            int bands = MediaPlayer.Equalizer.getBandCount();
+            applyCustomEq(Prefs.getEqGains(this, bands), Prefs.getEqPreamp(this), bands);
+        } catch (Throwable ignored) { }
     }
 
     private void applyEq() {
@@ -427,14 +483,82 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
 
     public void setSleepTimer(int minutes) {
         handler.removeCallbacks(sleep);
+        handler.removeCallbacks(fade);
+        fadeStep = 0;
+        applyVolume();
         if (minutes <= 0) return;
-        handler.postDelayed(sleep, minutes * 60_000L);
+        long total = minutes * 60_000L;
+        long fadeAt = Math.max(0, total - 30_000L);
+        handler.postDelayed(fade, fadeAt);
+        handler.postDelayed(sleep, total);
     }
+
+    private int fadeStep = 0;
+
+    // ---- skip silence ----
+    private java.util.ArrayList<SilenceAnalyzer.Seg> silSegs;
+    private String silKey;
+
+    private final Runnable silCheck = new Runnable() {
+        @Override public void run() {
+            try {
+                if (mp != null && mp.isPlaying() && Prefs.isSkipSilence(PlayerService.this)) {
+                    Track t = current();
+                    if (t != null) {
+                        ensureSilence(t);
+                        if (silSegs != null && !silSegs.isEmpty()) {
+                            long now = mp.getTime();
+                            for (SilenceAnalyzer.Seg sg : silSegs) {
+                                if (now >= sg.start && now < sg.end - 200) {
+                                    try { mp.setTime(sg.end); } catch (Throwable ignored) { }
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable ignored) { }
+            handler.postDelayed(this, 400);
+        }
+    };
+
+    private void ensureSilence(final Track t) {
+        final String k = SilenceAnalyzer.key(t, Prefs.getSilThreshold(this), Prefs.getSilMinMs(this));
+        if (k.equals(silKey)) return;
+        silKey = k;
+        silSegs = SilenceAnalyzer.cached(this, k);
+        if (silSegs == null) {
+            SilenceAnalyzer.analyzeAsync(this, t, k, Prefs.getSilThreshold(this),
+                    Prefs.getSilMinMs(this), new Runnable() {
+                        @Override public void run() {
+                            if (k.equals(silKey)) silSegs = SilenceAnalyzer.cached(PlayerService.this, k);
+                        }
+                    });
+        }
+    }
+
+    public void refreshSilence() {
+        silKey = null;
+        silSegs = null;
+    }
+
+    private final Runnable fade = new Runnable() {
+        @Override
+        public void run() {
+            if (mp == null) return;
+            fadeStep++;
+            float k = 1f - (fadeStep / 30f);
+            applyVolume(Math.max(0f, k));
+            if (fadeStep < 30) handler.postDelayed(this, 1000);
+        }
+    };
 
     private final Runnable sleep = new Runnable() {
         @Override
         public void run() {
             pause();
+            fadeStep = 0;
+            applyVolume();
             Toast.makeText(PlayerService.this, R.string.sleep_done, Toast.LENGTH_LONG).show();
         }
     };
@@ -450,6 +574,7 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
     }
 
     private void notifyListeners() {
+        try { WidgetProvider.refresh(this); } catch (Throwable ignored) { }
         for (Runnable r : listeners) {
             try { r.run(); } catch (Exception ignored) {}
         }
@@ -499,7 +624,14 @@ public class PlayerService extends Service implements MediaPlayer.EventListener 
                     Track done = current();
                     if (done != null) Prefs.clearPos(this, posKey(done));
                 }
-                if (repeat == 2) playCurrent();
+                int pa = Prefs.getPostAction(this);
+                if (pa == 1) {
+                    try { if (mp != null) mp.stop(); } catch (Throwable ignored) { }
+                    updateSession();
+                    updateNotification();
+                    notifyListeners();
+                } else if (pa == 2 || repeat == 2) playCurrent();
+                else if (pa == 3) { index = 0; playCurrent(); }
                 else if (index + 1 < queue.size()) { index++; playCurrent(); }
                 else if (repeat == 1 && !queue.isEmpty()) { index = 0; playCurrent(); }
                 else { updateSession(); updateNotification(); notifyListeners(); }

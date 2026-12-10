@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="true"
@@ -19,6 +20,7 @@
         android:largeHeap="true"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
+        android:requestLegacyExternalStorage="true"
         android:theme="@style/AppTheme">
 
         <activity
@@ -71,6 +73,33 @@
             <activity
             android:name=".SettingsActivity"
             android:label="@string/settings"
+            android:theme="@style/SettingsTheme" />
+            <activity
+            android:name=".EqActivity"
+            android:label="@string/equalizer"
+            android:theme="@style/SettingsTheme" />
+            <receiver
+            android:name=".WidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.mohamed.mashghali.WIDGET_REFRESH" />
+                <action android:name="com.mohamed.mashghali.WIDGET_TOGGLE" />
+                <action android:name="com.mohamed.mashghali.WIDGET_NEXT" />
+                <action android:name="com.mohamed.mashghali.WIDGET_PREV" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+            <receiver android:name="androidx.media.session.MediaButtonReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+            <activity
+            android:name=".PlaylistsActivity"
+            android:label="@string/playlists"
             android:theme="@style/SettingsTheme" />
     </application>
 </manifest>

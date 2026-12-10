@@ -37,6 +37,11 @@
             <Switch style="@style/SettingsSwitch" />
         </LinearLayout>
 
+        <LinearLayout android:id="@+id/set_lyrics" style="@style/SettingsRow">
+            <TextView style="@style/SettingsTitle" />
+            <Switch style="@style/SettingsSwitch" />
+        </LinearLayout>
+
         <LinearLayout android:id="@+id/set_restart" style="@style/SettingsRow">
             <TextView style="@style/SettingsTitle" />
             <Switch style="@style/SettingsSwitch" />
@@ -48,6 +53,31 @@
         </LinearLayout>
 
         <LinearLayout android:id="@+id/set_speed" style="@style/SettingsRow">
+            <TextView style="@style/SettingsTitle" />
+            <TextView style="@style/SettingsValue" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/set_boost" style="@style/SettingsRow">
+            <TextView style="@style/SettingsTitle" />
+            <TextView style="@style/SettingsValue" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/set_post" style="@style/SettingsRow">
+            <TextView style="@style/SettingsTitle" />
+            <TextView style="@style/SettingsValue" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/set_skip_silence" style="@style/SettingsRow">
+            <TextView style="@style/SettingsTitle" />
+            <Switch style="@style/SettingsSwitch" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/set_sil_thresh" style="@style/SettingsRow">
+            <TextView style="@style/SettingsTitle" />
+            <TextView style="@style/SettingsValue" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/set_sil_min" style="@style/SettingsRow">
             <TextView style="@style/SettingsTitle" />
             <TextView style="@style/SettingsValue" />
         </LinearLayout>
